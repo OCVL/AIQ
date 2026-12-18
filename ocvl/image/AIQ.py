@@ -4,9 +4,11 @@ import scipy
 from skimage.transform import warp_polar
 import numpy as np
 import cv2
-from tkinter import filedialog, simpledialog
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 import os
+from datetime import datetime
+from tkinter import Tk, simpledialog, filedialog
+import warnings
 
 
 def hanning_2d(dimension, fraction):
@@ -180,9 +182,19 @@ def get_files():
 
 
 if __name__ == '__main__':
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    root = Tk()
+
     # Get all the images
     images, path = get_files()
-    filename = "Code_check_20261005.txt"
+    # Get Hour/Min time stamps
+    full_time = datetime.now()
+
+    temp = simpledialog.askstring(title="Enter filename?",
+                                  prompt="Input the filename for your data to be saved to:",
+                                  initialvalue="SNR_values", parent=root)
+
+    filename = temp + "_" + str(full_time.hour) + str(full_time.minute) + '.txt'
     full_path = os.path.join(path, filename)
     fileHandle = open(full_path, "w")
 
@@ -192,7 +204,8 @@ if __name__ == '__main__':
 
         # Calculate the SNR value and write it to file
         whole = aiq(imageData)
-        fileHandle.write(str(i) +"," + str(whole) + "\n")
+
+        fileHandle.write(str(i) + "," + str(whole) + "," + str(imageData.shape[1]) + "," + str(imageData.shape[0])
+                         + "\n")
 
     fileHandle.close()
-
